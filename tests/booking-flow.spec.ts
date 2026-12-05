@@ -26,7 +26,10 @@ test("2. Asking 'What are your hours?' returns configured viewing hours", async 
   await page.goto("/");
   await page.getByTestId("chat-input").fill("What are your hours?");
   await page.getByTestId("chat-send").click();
-  await expect(page.getByText(/Viewings by appointment/)).toBeVisible();
+  // Scoped to the chat widget: the page header also contains the same
+  // "Viewings by appointment" badge text, which made the unscoped
+  // getByText strict-mode fail (2 matches).
+  await expect(page.getByTestId("chat-widget").getByText(/Viewings by appointment/)).toBeVisible();
 });
 
 test("3. Full end-to-end viewing booking flow with confirmation card and dashboard SMS", async ({ page }) => {

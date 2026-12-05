@@ -55,3 +55,12 @@ Demo placeholders to confirm before sending the Loom:
 - Phone in the demo is the site-published office number 0161 707 4900.
 - The Loom script says the bot books "straight into your calendar" and the viewer "uploads proof of funds" — the demo books into its own demo slots and its flow is property → slot → name + phone + proof-of-funds status (a dropdown, not a document upload). Say "qualifies and books a viewing instantly" at recording, or add a real upload step before sending.
 - Nothing has been sent to Martin Hill; tracker status is still "Not sent".
+
+## Design — 2026 UI/UX
+
+- **Design tokens:** consistent spacing / type scale and soft shadows via `tailwind.config.ts`; brand colour comes from the white-label config (`--brand` CSS variable), so re-branding keeps the whole UI in sync.
+- **Dark + light mode:** class-based dark mode with a header toggle, persisted in `localStorage`, respects `prefers-color-scheme` on first visit, and an inline script in `layout.tsx` applies the theme before first paint (no flash).
+- **Mobile-first:** hero, chat and dashboard stack on small screens; chat widget is 600px tall on mobile (720px on desktop); header wraps and contact details collapse below `md`.
+- **Micro-interactions:** message fade-in, typing indicator while the assistant replies, hover/focus states on every control, press scale on primary buttons, success toast on booking confirmation.
+- **Loading / empty / error states:** dashboard shows skeleton cards while loading, a retryable error state if the feed fails, and a clear empty state; chat shows an error message if the assistant is unreachable instead of failing silently.
+- **Accessibility:** semantic landmarks, skip-to-chat link, `role="log"` + `aria-live="polite"` chat, visible focus rings, labelled form fields, `aria-current="step"` booking progress, and `prefers-reduced-motion` disables animation.

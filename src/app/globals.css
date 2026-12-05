@@ -4,10 +4,25 @@
 
 :root {
   color-scheme: light;
-  --brand: #0d9488;
+  --font-display: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --brand: #1b4d2e;
+  --brand-dark: #143b23;
+  --brand-soft: #edf3ec;
+  --gold: #b98a2f;
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --text: #1c1a16;
+  --muted: #6b655c;
+  --border: #e5dfd5;
 }
 .dark {
   color-scheme: dark;
+  --bg: #131110;
+  --surface: #1d1a17;
+  --text: #f2f0ec;
+  --muted: #a39d94;
+  --border: rgb(255 255 255 / 0.08);
 }
 
 html {
@@ -15,9 +30,11 @@ html {
 }
 
 body {
-  font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Inter", sans-serif;
+  font-family: var(--font-body), ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Inter", sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  background: var(--bg);
+  color: var(--text);
 }
 
 /* Visible keyboard focus everywhere (2026 a11y baseline). */

@@ -8,6 +8,10 @@ export const metadata: Metadata = { title: clientConfig.businessName, descriptio
 // so the page never flashes the wrong colour scheme.
 const themeInitScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}`;
 
+// NOTE: fonts are system stacks (see --font-display / --font-body in
+// globals.css). next/font/google was removed: it fails the Vercel build
+// when the build sandbox cannot reach Google Fonts.
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>

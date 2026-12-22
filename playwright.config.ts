@@ -22,7 +22,7 @@ export default defineConfig({
     reuseExistingServer: false, // must start fresh so the test owner env vars apply
     timeout: 120000,
     env: {
-      OWNER_EMAIL: "owner@hills.test",
+      OWNER_EMAIL: "agent@lantern.test",
       OWNER_PASSWORD_HASH: TEST_OWNER_HASH,
       OWNER_SESSION_SECRET: "test-only-session-secret",
     },

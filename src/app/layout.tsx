@@ -1,24 +1,17 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/figtree";
 import "./globals.css";
-import { clientConfig } from "@/config/clientConfig";
+import { agency } from "@/data/homes";
 
-export const metadata: Metadata = { title: clientConfig.businessName, description: clientConfig.tagline };
-
-// Runs before first paint: applies the saved theme (or the OS preference)
-// so the page never flashes the wrong colour scheme.
-const themeInitScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}`;
-
-// NOTE: fonts are system stacks (see --font-display / --font-body in
-// globals.css). next/font/google was removed: it fails the Vercel build
-// when the build sandbox cannot reach Google Fonts.
+export const metadata: Metadata = {
+  metadataBase: new URL("https://ai-viewing-scheduler-demo-amaedas-projects.vercel.app"),
+  title: `${agency.name}: homes for sale in ${agency.town} (demo)`,
+  description: "A demo property website where every home has its own page and buyers can ask for a viewing at any hour.",
+  // The homes are invented, so they must not appear in search results. Remove this for a real agency.
+  robots: { index: false, follow: false },
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="antialiased">
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        {children}
-      </body>
-    </html>
-  );
+  return <html lang="en"><body>{children}</body></html>;
 }

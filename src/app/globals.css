@@ -2,111 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-  --font-display: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-body: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --brand: #1b4d2e;
-  --brand-dark: #143b23;
-  --brand-soft: #edf3ec;
-  --gold: #b98a2f;
-  --bg: #faf8f4;
-  --surface: #ffffff;
-  --text: #1c1a16;
-  --muted: #6b655c;
-  --border: #e5dfd5;
-}
-.dark {
-  color-scheme: dark;
-  --bg: #131110;
-  --surface: #1d1a17;
-  --text: #f2f0ec;
-  --muted: #a39d94;
-  --border: rgb(255 255 255 / 0.08);
-}
+html { scroll-behavior: smooth; }
+body { background: #fff; color: #10212e; font-family: "Figtree Variable", system-ui, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
+:focus-visible { outline: 3px solid #e0a100; outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 50; background: #fff; padding: 0.5rem 1rem; }
 
-html {
-  scroll-behavior: smooth;
-}
+/* The street scrolls sideways on small screens instead of shrinking to nothing. */
+.street { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #4a6b80 #0f2230; }
+.house { cursor: pointer; outline: none; }
+.house-lift, .house-sign { transition: transform 0.25s ease-out, opacity 0.2s; }
+.house-lift { transform-origin: 50% 100%; transform-box: fill-box; }
+.house-sign { opacity: 0; }
+.house:hover .house-lift, .house:focus-visible .house-lift { transform: scale(1.06); }
+.house:hover .house-sign, .house:focus-visible .house-sign { opacity: 1; }
+.house:focus-visible text { text-decoration: underline; }
+@media (hover: none) { .house-sign { opacity: 1; } }
 
-body {
-  font-family: var(--font-body), ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Inter", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  background: var(--bg);
-  color: var(--text);
-}
-
-/* Visible keyboard focus everywhere (2026 a11y baseline). */
-:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* Chat message entrance. */
-.msg-in {
-  animation: fade-up 0.25s ease-out both;
-}
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Typing indicator dots. */
-.typing-dot {
-  animation: typing 1.2s infinite ease-in-out;
-}
-.typing-dot:nth-child(2) { animation-delay: 0.15s; }
-.typing-dot:nth-child(3) { animation-delay: 0.3s; }
-@keyframes typing {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
-  30% { transform: translateY(-4px); opacity: 1; }
-}
-
-/* Booking success toast. */
-.toast-in {
-  animation: toast-in 0.3s ease-out both;
-}
-@keyframes toast-in {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* Skip link: hidden until keyboard focus. */
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 50;
-  background: var(--brand);
-  color: #fff;
-  padding: 0.5rem 1rem;
-  border-radius: 0 0 0.75rem 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.skip-link:focus {
-  left: 0;
-}
-
-/* Slim chat scrollbar. */
-.chat-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(148 163 184 / 0.6) transparent;
-}
-.chat-scroll::-webkit-scrollbar { width: 6px; }
-.chat-scroll::-webkit-scrollbar-thumb {
-  background: rgb(148 163 184 / 0.6);
-  border-radius: 999px;
-}
-
-/* Respect reduced motion: no animation, no smooth scrolling. */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+.viewing-bar { position: fixed; inset: auto 0 0; z-index: 30; background: #0f5c4a; color: #fff; text-align: center; font-weight: 700; padding: 0.95rem 1rem calc(0.95rem + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .viewing-bar { display: none; } }
+@media (max-width: 1023px) { body:has(.viewing-bar) footer { padding-bottom: 6rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { transition: none !important; animation: none !important; } }

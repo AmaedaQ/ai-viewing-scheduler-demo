@@ -1,25 +1,25 @@
 import fs from "fs";
 import path from "path";
+import { clinicNow, nextSlotDate } from "./hours";
 
 export type SmsLog = { to: string; recipient: string; body: string; at: string; simulated: boolean };
 export type Booking = {
   id: string; service: string; slot: string; name: string; phone: string;
-  proofOfFunds: string; tourType: string;
+  // The real calendar date (YYYY-MM-DD, clinic time). Without it a weekly slot such as
+  // "Monday 9:00 AM" would stay blocked forever after one booking.
+  date?: string;
   createdAt: string; smsLogs: SmsLog[];
-  // One-time token that lets the buyer cancel their own viewing (DELETE
-  // /api/bookings?id=…&token=…). Never shown in the UI; stored in the
-  // buyer's browser (localStorage) alongside their booking.
-  cancelToken: string;
+  // Public reference the patient keeps (e.g. "BK-K7Q2X9") and a secret
+  // cancel token. The reference alone reveals NOTHING (lookup returns only
+  // service/slot/status); cancelling needs the token, which only the
+  // patient who booked (and the owner) has.
+  reference: string; cancelToken: string;
+  // The clinic does NOT confirm times itself — it takes callback requests
+  // and the office calls back to schedule. Every booking starts as a
+  // PENDING request; the owner confirms/declines it in the dashboard.
+  status: "pending" | "confirmed" | "declined";
+  proposedSlot?: string; // owner-suggested alternative time, if any
 };
-
-export const PROOF_OF_FUNDS_OPTIONS = [
-  "Agreement in principle — ready",
-  "Bank statement — cash buyer",
-  "Arranging mortgage — need help",
-  "Not yet — need help",
-];
-
-export const TOUR_TYPE_OPTIONS = ["In person", "Video"];
 
 // ---------------------------------------------------------------------------
 // Persistence, in priority order:
@@ -91,10 +91,8 @@ export async function readBookings(): Promise<Booking[]> {
   try {
     ensureFile();
     const data = JSON.parse(fs.readFileSync(file, "utf-8")) as Booking[];
-    // Backfill fields added after some bookings were made.
-    const normalised = data.map(b => ({ ...b, tourType: b.tourType || "In person", cancelToken: b.cancelToken || "" }));
-    memoryBookings = normalised;
-    return normalised;
+    memoryBookings = data;
+    return data;
   } catch {
     return [];
   }
@@ -109,18 +107,98 @@ export async function writeBookings(b: Booking[]): Promise<void> {
   try { ensureFile(); fs.writeFileSync(file, JSON.stringify(b, null, 2)); } catch { /* in-memory only */ }
 }
 
+// --- Generic key/value store (same persistence ladder as bookings) --------
+// Used for clinic settings: Upstash key -> JSON file data/<key>.json -> memory.
+// Nothing here invents values; callers pass explicit defaults.
+const memoryValues = new Map<string, unknown>();
+
+async function readValue<T>(key: string): Promise<T | null> {
+  if (upstashConfigured()) {
+    try {
+      const res = await upstashFetch(`/get/${key}`);
+      if (res.ok) {
+        const data = (await res.json()) as { result?: string | null };
+        if (data.result) return JSON.parse(data.result) as T;
+        return null;
+      }
+    } catch { /* fall through to local */ }
+  }
+  if (memoryValues.has(key)) return memoryValues.get(key) as T;
+  try {
+    const f = path.join(process.cwd(), "data", `${key}.json`);
+    if (fs.existsSync(f)) {
+      const parsed = JSON.parse(fs.readFileSync(f, "utf-8")) as T;
+      memoryValues.set(key, parsed);
+      return parsed;
+    }
+  } catch { /* fall through */ }
+  return null;
+}
+
+async function writeValue<T>(key: string, value: T): Promise<void> {
+  memoryValues.set(key, value);
+  if (upstashConfigured()) {
+    try {
+      const encoded = encodeURIComponent(JSON.stringify(value));
+      const res = await upstashFetch(`/set/${key}/${encoded}`, { method: "POST" });
+      if (res.ok) return;
+    } catch { /* fall through to local */ }
+  }
+  try {
+    const f = path.join(process.cwd(), "data", `${key}.json`);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, JSON.stringify(value, null, 2));
+  } catch { /* in-memory only */ }
+}
+
+export { readValue, writeValue };
+
+// Bookings saved before dates existed get the date their slot meant when they were made.
+export function bookingDate(b: Booking): string {
+  return b.date || nextSlotDate(b.slot, clinicNow(new Date(b.createdAt)));
+}
+
+// A time is taken only on its own date, and a declined request frees it again.
+export function takenSlots(bookings: Booking[], slots: string[]): string[] {
+  return slots.filter(s => {
+    const date = nextSlotDate(s);
+    return bookings.some(b => b.slot === s && b.status !== "declined" && bookingDate(b) === date);
+  });
+}
+
+export const storageIsPermanent = upstashConfigured;
+
+export function emailAlertsConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY && process.env.ALERT_EMAIL_TO);
+}
+
+// Tells the clinic about a new request. Returns false if it was not sent, and never throws:
+// a failed alert must not lose the booking.
+export async function sendAlertEmail(subject: string, text: string): Promise<boolean> {
+  if (!emailAlertsConfigured()) return false;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: process.env.ALERT_EMAIL_FROM || "Bookings <onboarding@resend.dev>", to: process.env.ALERT_EMAIL_TO, subject, text }),
+      signal: AbortSignal.timeout(8000),
+    });
+    return res.ok;
+  } catch { return false; }
+}
+
 export async function sendSms(to: string, body: string): Promise<boolean> {
   // Real Twilio path if keys exist, otherwise simulated (returns false = simulated)
   if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_PHONE_NUMBER) {
     try {
       const auth = Buffer.from(`${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`).toString("base64");
-      await fetch(`https://api.twilio.com/2010-04-01/Accounts/${process.env.TWILIO_ACCOUNT_SID}/Messages.json`, {
+      const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${process.env.TWILIO_ACCOUNT_SID}/Messages.json`, {
         method: "POST",
         headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({ To: to, From: process.env.TWILIO_PHONE_NUMBER, Body: body }),
         signal: AbortSignal.timeout(10000),
       });
-      return true;
+      return res.ok; // a rejected message must never be shown as sent
     } catch { return false; }
   }
   return false;

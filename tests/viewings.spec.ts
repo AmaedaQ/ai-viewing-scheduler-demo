@@ -72,11 +72,27 @@ test("the illustrated houses are labelled links that work from the keyboard", as
 
 test("filters narrow the list and can be cleared", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#homes").getByLabel("Bedrooms").selectOption("4");
+  await page.getByRole("group", { name: "Bedrooms" }).getByRole("button", { name: "4 or more" }).click();
   await expect(page.locator("#homes").getByRole("status")).toHaveText("1 home");
-  await page.getByLabel("Highest price").selectOption("350000");
+  await expect(page.locator(".house.is-off")).toHaveCount(homes.length - 1); // the street follows the same choice
+  await page.getByRole("group", { name: "Highest price" }).getByRole("button", { name: "$350,000" }).click();
   await page.getByRole("button", { name: "Show every home" }).click();
   await expect(page.locator("#homes").getByRole("status")).toHaveText(`${homes.length} homes`);
+});
+
+test("the front opens to show every room, and closes again", async ({ page }) => {
+  for (const h of homes) {
+    await page.goto(`/homes/${h.slug}`);
+    await expect(page.getByRole("button", { name: "Close the front" })).toBeVisible();
+    await expect(page.locator(".front.is-open")).toHaveCount(h.inside.length);
+    for (const r of h.inside.flatMap((f) => f.rooms)) await expect(page.getByRole("button", { name: `${r.name} ${r.size}` })).toBeVisible();
+    for (const f of h.inside) expect(f.rooms.reduce((a, r) => a + r.share, 0)).toBeCloseTo(1);
+    // The rooms shown must match the numbers in the listing.
+    expect(h.inside.flatMap((f) => f.rooms).filter((r) => r.kind === "sleep").length).toBe(h.beds);
+    expect(h.inside.flatMap((f) => f.rooms).filter((r) => r.kind === "wash").length).toBe(h.baths);
+  }
+  await page.getByRole("button", { name: "Close the front" }).click();
+  await expect(page.locator(".front.is-open")).toHaveCount(0);
 });
 
 test("no sideways page scroll at phone, tablet or desktop sizes", async ({ page }) => {

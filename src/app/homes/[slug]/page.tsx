@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CopyLink from "@/components/CopyLink";
 import FloorPlan from "@/components/FloorPlan";
-import House, { houseHeight, houseWidth } from "@/components/House";
+import Dollhouse from "@/components/Dollhouse";
 import Shell from "@/components/Shell";
 import ViewingForm from "@/components/ViewingForm";
 import { agency, findHome, homes, money } from "@/data/homes";
@@ -24,7 +24,6 @@ export default function HomePage({ params }: Props) {
   const h = findHome(params.slug);
   if (!h) notFound();
   const i = homes.indexOf(h), next = homes[(i + 1) % homes.length];
-  const w = houseWidth(h.look), ht = houseHeight(h.look), scale = Math.min(1.25, 236 / ht);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "RealEstateListing", name: h.street, description: h.description, url: `/homes/${h.slug}`,
     offers: { "@type": "Offer", price: h.price, priceCurrency: "USD", availability: h.status === "For sale" ? "https://schema.org/InStock" : "https://schema.org/LimitedAvailability" },
@@ -33,10 +32,7 @@ export default function HomePage({ params }: Props) {
   return (
     <Shell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label={`Drawing of ${h.street}`} className="h-[300px] w-full bg-dusk sm:h-[400px]">
-        <circle cx="820" cy="80" r="28" fill="#F6EFD8" /><path d="M0 352 Q300 290 600 330 T1200 306 V400 H0Z" fill="#1D3A4C" /><rect y="352" width="1200" height="48" fill="#0F2230" />
-        <g transform={`translate(${600 - (w * scale) / 2} 352) scale(${scale})`}><House look={h.look} seed={i + 1} /></g>
-      </svg>
+      <Dollhouse home={h} seed={i + 1} />
       <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-10 lg:grid-cols-[1fr_380px]">
         <article>
           <nav aria-label="Breadcrumb" className="text-sm text-slate"><Link href="/#homes" className="underline underline-offset-4">All homes</Link> / {h.area}</nav>
@@ -49,7 +45,7 @@ export default function HomePage({ params }: Props) {
           <p className="mt-4 max-w-prose text-lg leading-relaxed">{h.description}</p>
           <h2 className="mt-12 font-display text-2xl font-bold">Good to know before you visit</h2>
           <ul className="mt-4 max-w-prose divide-y divide-line border-y border-line">{h.goodToKnow.map(t => <li key={t} className="py-3">{t}</li>)}</ul>
-          <h2 className="mt-12 font-display text-2xl font-bold">Main floor</h2>
+          <h2 className="mt-12 font-display text-2xl font-bold">Main floor from above</h2>
           <div className="mt-4 max-w-xl rounded-2xl bg-mist p-5"><FloorPlan rooms={h.plan} label={`Floor plan of ${h.street}`} /></div>
           <p className="mt-2 text-sm text-slate">Not to scale.</p>
         </article>

@@ -18,7 +18,11 @@ a general message, and the agent has to write back to ask when.
 
 - **A page for every home**, with its own title, description, canonical address,
   share preview and `RealEstateListing` structured data.
-- **A street you can browse.** The illustrated houses are drawn in code and link
+- **The front of each house opens.** Buyers see every room by floor, with its size,
+  before they ask to visit. A test checks the rooms against the listing's bedroom
+  and bathroom numbers.
+- **A street you can browse.** Choosing a price or bedrooms turns the lights off in
+  homes that don't fit. The illustrated houses are drawn in code and link
   to each home. They can be reached and opened with a keyboard.
 - **Viewing requests with real dates.** One agent does the viewings, so a taken
   time is blocked on every home, for that date only.
@@ -32,7 +36,7 @@ a general message, and the agent has to write back to ask when.
 npm install
 cp .env.example .env.local   # OWNER_* values are needed for the dashboard
 npm run dev
-npm run test:e2e
+npm run test:e2e              # 9 browser tests
 ```
 
 Create the dashboard password with `node scripts/hash-password.mjs`.

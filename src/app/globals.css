@@ -23,3 +23,13 @@ body { background: #fff; color: #10212e; font-family: "Figtree Variable", system
 @media (min-width: 1024px) { .viewing-bar { display: none; } }
 @media (max-width: 1023px) { body:has(.viewing-bar) footer { padding-bottom: 6rem; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { transition: none !important; animation: none !important; } }
+
+/* The front of a house swings open on its left edge. */
+.front { transform-box: fill-box; transform-origin: 0 50%; transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1), filter 0.9s; }
+.front.is-open { transform: scaleX(0.07); filter: brightness(0.7); }
+.house { transition: opacity 0.3s; }
+.house.is-off { opacity: 0.32; }
+.house.is-off .house-sign { opacity: 0; }
+.filter-choice { border: 2px solid #5b7f95; border-radius: 10px; padding: 0.55rem 1rem; font-weight: 600; color: #fff; }
+.filter-choice:hover { border-color: #fff; }
+.filter-choice[aria-pressed="true"] { background: #ffd66b; border-color: #ffd66b; color: #142c3d; }

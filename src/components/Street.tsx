@@ -15,12 +15,12 @@ export default function Street() {
   const width = x;
   return (
     <div className="street" tabIndex={0} role="group" aria-label="Homes on the street">
-      <svg viewBox={`0 0 ${width} 400`} style={{ minWidth: 860 }} className="block w-full" role="list">
+      <svg viewBox={`0 0 ${width} 400`} style={{ minWidth: 860 }} className="block w-full">
         <circle cx={width - 130} cy="62" r="26" fill="#F6EFD8" />
         <path d={`M0 352 Q${width / 4} 300 ${width / 2} 334 T${width} 312 V360 H0Z`} fill="#1D3A4C" />
         <rect y="352" width={width} height="48" fill="#0F2230" />
         {placed.map(({ home, at, i }) => (
-          <Link key={home.slug} href={`/homes/${home.slug}`} className="house" role="listitem" aria-label={`${home.street}, ${money(home.price)}, ${home.beds} bedrooms`}>
+          <Link key={home.slug} href={`/homes/${home.slug}`} className="house" aria-label={`${home.street}, ${money(home.price)}, ${home.beds} bedrooms`}>
             <rect x={at - GAP / 2} y="20" width={houseWidth(home.look) + GAP} height="380" fill="transparent" />
             <g transform={`translate(${at} 352)`}><g className="house-lift"><House look={home.look} seed={i + 1} /></g></g>
             <g className="house-sign" transform={`translate(${at + houseWidth(home.look) / 2} ${352 - houseHeight(home.look) - 18})`}>

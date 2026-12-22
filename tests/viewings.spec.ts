@@ -62,6 +62,14 @@ test("bad input is refused and viewings stay private", async ({ request, playwri
   expect((await stranger.delete("/api/bookings")).status()).toBe(401);
 });
 
+test("the illustrated houses are labelled links that work from the keyboard", async ({ page }) => {
+  await page.goto("/");
+  const house = page.getByRole("link", { name: new RegExp(`^${homes[1].street}, \\$742,000, 4 bedrooms$`) });
+  await house.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/homes/${homes[1].slug}$`));
+});
+
 test("filters narrow the list and can be cleared", async ({ page }) => {
   await page.goto("/");
   await page.locator("#homes").getByLabel("Bedrooms").selectOption("4");

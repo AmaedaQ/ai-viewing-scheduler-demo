@@ -19,7 +19,7 @@ a general message, and the agent has to write back to ask when.
 - **A page for every home**, with its own title, description, canonical address,
   share preview and `RealEstateListing` structured data.
 - **A street you can browse.** The illustrated houses are drawn in code and link
-  to each home. They work with a keyboard and a screen reader.
+  to each home. They can be reached and opened with a keyboard.
 - **Viewing requests with real dates.** One agent does the viewings, so a taken
   time is blocked on every home, for that date only.
 - **An agent dashboard:** requests waiting for a reply, the schedule, and WhatsApp

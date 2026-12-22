@@ -15,7 +15,7 @@ export default function Browse() {
   return (
     <>
       <section className="overflow-hidden bg-night text-white">
-        <div className="mx-auto max-w-6xl px-5 pb-8 pt-8 sm:pt-12">
+        <div className="relative z-10 mx-auto max-w-6xl px-5 pb-8 pt-8 sm:pt-12 lg:pb-0">
           <h1 className="max-w-4xl font-display text-[2.7rem] font-extrabold leading-[1] tracking-tight [text-wrap:balance] sm:text-6xl lg:text-7xl">See inside before you visit.</h1>
           <p className="mt-5 max-w-xl text-lg text-[#D5E1E8] sm:text-xl">Pick a house in Marrow Bay and its front swings open. If you like the rooms, ask for a viewing at any hour.</p>
           <div className="mt-8 flex flex-wrap gap-x-12 gap-y-5">
@@ -23,7 +23,7 @@ export default function Browse() {
             <div role="group" aria-label="Highest price"><p className="mb-2 font-semibold">Highest price</p><div className="flex flex-wrap gap-2">{PRICES.map((p) => <button key={p} type="button" className="filter-choice" aria-pressed={max === p} onClick={() => setMax(p)}>{p ? money(p) : "Any"}</button>)}</div></div>
           </div>
         </div>
-        <Street fits={fits.map((h) => h.slug)} />
+        <div className="lg:-mt-12"><Street fits={fits.map((h) => h.slug)} /></div>
       </section>
       <section id="homes" className="mx-auto max-w-6xl scroll-mt-6 px-5 pt-16">
         <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl"><span role="status">{fits.length === 1 ? "1 home" : `${fits.length} homes`}</span> for sale</h2>

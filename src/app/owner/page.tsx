@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import OwnerBoard, { type SystemStatus } from "@/components/OwnerBoard";
 import Shell from "@/components/Shell";
 import { agency, viewingTimes } from "@/data/homes";
+import { useLive } from "@/lib/useLive";
 
 type Bookings = React.ComponentProps<typeof OwnerBoard>["bookings"];
 const post = (url: string, body: object) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -30,6 +31,8 @@ export default function OwnerPage() {
       if (d.authenticated ?? d.authed ?? d.ok) { setState("in"); void load(); } else setState(d.configured === false ? "off" : "out");
     }).catch(() => setState("out"));
   }, [load]);
+
+  useLive(load, state === "in");
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault(); setError("");

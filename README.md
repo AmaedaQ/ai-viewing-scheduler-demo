@@ -5,6 +5,8 @@ details, and buyers can ask for a viewing at any hour.
 
 **Live:** https://amaeda.vercel.app/demos/lantern-row (this copy keeps requests in your own browser)
 
+![Choosing a price turns off the lights in homes that cost more, and choosing a house opens its front](docs/demo.gif)
+
 The agency, town, homes and prices are **invented**. No agent reads the requests, and the
 demo is hidden from search engines so the homes can't be mistaken for real ones.
 

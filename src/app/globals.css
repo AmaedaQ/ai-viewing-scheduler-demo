@@ -6,7 +6,7 @@ html { scroll-behavior: smooth; }
 body { background: #fff; color: #10212e; font-family: "Figtree Variable", system-ui, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
 :focus-visible { outline: 3px solid #e0a100; outline-offset: 3px; border-radius: 4px; }
 .skip { position: absolute; left: -999px; }
-.skip:focus { left: 1rem; top: 1rem; z-index: 50; background: #fff; padding: 0.5rem 1rem; }
+.skip:focus-visible { left: 1rem; top: 1rem; z-index: 50; background: #fff; padding: 0.5rem 1rem; }
 
 /* The street scrolls sideways on small screens instead of shrinking to nothing. */
 .street { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #4a6b80 #0f2230; }

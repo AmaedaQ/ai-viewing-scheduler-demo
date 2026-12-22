@@ -3,7 +3,7 @@
 A demo for small estate agencies. Every home has its own page, link and search
 details, and buyers can ask for a viewing at any hour.
 
-**Live:** https://ai-viewing-scheduler-demo-amaedas-projects.vercel.app/
+**Live:** https://amaeda.vercel.app/demos/lantern-row (this copy keeps requests in your own browser)
 
 The agency, town, homes and prices are **invented**. No agent reads the requests, and the
 demo is hidden from search engines so the homes can't be mistaken for real ones.
